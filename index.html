@@ -1,176 +1,310 @@
+ 
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" translate="no">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kalbin Sessiz İmzası - Sevgi Ağacı</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-background:radial-gradient(ellipse at center,#392335,#080f1b);
-color:#ffe0a0;
-font-family:Georgia,serif;
-text-align:center;
-min-height:100vh;
-}
-main{max-width:480px;margin:auto;padding:16px}
-h1{font-size:26px;margin:8px 0;color:#eac477}
-h2{font-size:30px;margin:12px 0}
-hr{border:0;border-top:1px solid #b78c47}
-p{font-size:14px}
-#tree{position:relative;height:390px}
-#tree svg{width:100%;height:100%}
-.heart{
-position:absolute;
-transform:translate(-50%,-50%);
-animation:bloom .8s ease;
-color:white;
-font-size:12px;
-text-shadow:0 2px 4px black;
-max-width:100px;
-overflow-wrap:anywhere;
-}
-.heart span{display:block;font-size:30px}
-@keyframes bloom{
-from{opacity:0;transform:translate(-50%,-50%) scale(.1)}
-to{opacity:1;transform:translate(-50%,-50%) scale(1)}
-}
-.panel{
-border:1px solid #ad884e;
-border-radius:12px;
-padding:12px;
-margin:10px 0;
-background:#ffffff09;
-}
-#ranking{line-height:1.7}
-button{
-background:#b83b59;
-color:white;
-border:0;
-border-radius:8px;
-padding:12px;
-cursor:pointer;
-}
-input{
-padding:12px;
-border-radius:8px;
-border:1px solid #ad884e;
-width:55%;
-font-size:16px;
-}
-#notice{min-height:24px;color:#ffb7c8}
-small{color:#ccc}
+body{margin:0;background:#080d15;color:#ffe1a0;font-family:Georgia,serif;text-align:center}
+main{height:100vh;height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:10px;overflow:hidden;background:radial-gradient(ellipse,#302039,#080d15)}
+h1{font-size:clamp(18px,5.5vw,27px);margin:4px 0;border-bottom:1px solid #b99551;padding-bottom:8px}
+h2{font-size:23px;margin:0}
+#notice{font-size:13px;color:#ffc2d4;min-height:16px}
+#tree{position:relative;flex:1;min-height:0;overflow:hidden}
+svg{width:100%;height:100%}
+.heart{position:absolute;transform:translate(-50%,-50%);animation:bloom .7s ease-out;text-shadow:0 0 12px #ff5577;max-width:28%}
+.heart b{font-size:25px;display:block;animation:pulse 2s infinite}
+.heart span{display:block;font-size:11px;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes bloom{from{opacity:0;transform:translate(-50%,-50%) scale(.1)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes pulse{50%{transform:scale(1.13)}}
+.panel{border:1px solid #9c7944;border-radius:12px;background:#ffffff08;padding:7px}
+#stats{font-size:14px}
+#ranking{display:grid;grid-template-columns:1fr 1fr;gap:5px;text-align:left;font-size:12px;margin-top:6px}
+#ranking div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:8px;background:#ffffff18;border-radius:10px;overflow:hidden;margin:5px 0}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#478f36,#ffdc70);transition:width .5s}
+button,input{border:1px solid #b99551;border-radius:7px;padding:7px;font-size:12px}
+button{background:#8c3454;color:white;cursor:pointer}
+input{min-width:0}
+.controls{display:flex;justify-content:center;align-items:center;gap:5px}
+#name{width:48%}
+#volume{width:65px;padding:0}
+small{font-size:10px;color:#c5b9ca}
+#celebration{display:none;position:fixed;inset:0;z-index:20;background:#081b13ed;align-items:center;justify-content:center;flex-direction:column;padding:30px}
+#celebration.show{display:flex}
+#quote{font-size:25px;line-height:1.5;color:#fff3d2}
+#celebration h2{font-size:28px}
+.spark{font-size:65px;animation:pulse 1s infinite}
 </style>
 </head>
 <body>
-<main>
+<main id="screen">
 <h1>Kalbin Sessiz İmzası</h1>
-<hr>
 <h2>🌳 Sevgi Ağacı</h2>
-<p>Her kalp, bir sevgi izi bırakır.</p>
-<div id="notice"></div>
+<div id="notice">Her kalp, bir sevgi izi bırakır.</div>
 <div id="tree">
-<svg viewBox="0 0 360 390">
-<g fill="none" stroke="#98704c" stroke-linecap="round">
-<path d="M180 365 Q160 270 180 145" stroke-width="24"/>
-<path d="M174 290 Q100 240 45 150" stroke-width="9"/>
-<path d="M178 260 Q255 210 315 145" stroke-width="9"/>
-<path d="M175 210 Q115 130 95 65" stroke-width="7"/>
-<path d="M180 200 Q240 120 265 65" stroke-width="7"/>
-<path d="M180 150 L180 35" stroke-width="7"/>
-<path d="M110 235 L65 220 M250 215 L300 240" stroke-width="5"/>
+<svg viewBox="0 0 360 360">
+<defs>
+<linearGradient id="wood">
+<stop stop-color="#56341d"/>
+<stop offset=".5" stop-color="#c69b58"/>
+<stop offset="1" stop-color="#654021"/>
+</linearGradient>
+<radialGradient id="leaf">
+<stop stop-color="#b5ed75"/>
+<stop offset="1" stop-color="#176b37"/>
+</radialGradient>
+</defs>
+<ellipse cx="180" cy="337" rx="115" ry="12" fill="#58462d"/>
+<g id="leaves"></g>
+<g fill="none" stroke="url(#wood)" stroke-linecap="round">
+<path d="M180 330 Q160 245 182 160" stroke-width="23"/>
+<path d="M174 260 Q100 210 55 145 M175 235 Q250 200 310 135 M180 195 Q125 130 100 55 M180 190 Q230 130 265 55 M182 170 Q185 100 180 30" stroke-width="9"/>
+<path d="M105 210 L45 195 M250 180 L320 200 M130 130 L55 90 M225 130 L305 85 M180 100 L140 45 M185 115 L225 40" stroke-width="5"/>
 </g>
-<ellipse cx="180" cy="370" rx="120" ry="10" fill="#ad884e" opacity=".3"/>
+<g id="flowers"></g>
 </svg>
+<div id="hearts"></div>
 </div>
-
-<div class="panel">
-❤️ <span id="total">0</span> Kalp
-&nbsp; | &nbsp;
-👥 <span id="people">0</span> Katılımcı
+<div class="panel" id="stats">
+❤️ <span id="total">0</span> Kalp |
+👥 <span id="people">0</span> Katılımcı |
+🌳 <span id="trees">0</span>
 </div>
-
 <div class="panel">
-<b>🏆 En Aktif 10 Sevgi Dostu</b>
-<div id="ranking">Henüz katılımcı yok.</div>
+<div id="progress">Ağacın gelişimi: 0/100</div>
+<div class="track"><div id="bar"></div></div>
 </div>
-
-<p>Sohbete ❤️ gönder, ağacımızı büyüt!</p>
-
 <div class="panel">
-<small>TEST MODU — YouTube henüz bağlı değil</small>
-<p>
-<input id="name" maxlength="60" placeholder="Kullanıcı adı">
+<strong>🏆 En Aktif 10 Sevgi Dostu</strong>
+<div id="ranking"></div>
+</div>
+<div>Sohbete ❤️ gönder, ağacımızı büyüt!</div>
+<div class="controls">
+<button id="music">🎵 Müzik aç</button>
+<input id="volume" type="range" min="0" max="100" value="20">
+<button id="full">⛶ Tam ekran</button>
+</div>
+<div class="controls">
+<input id="name" placeholder="İzleyici adı" maxlength="40">
 <button id="add">❤️ Ekle</button>
-</p>
+<button id="reset">Sıfırla</button>
 </div>
+<small>V2.0 • TEST MODU • YouTube henüz bağlı değil</small>
 </main>
-
+<div id="celebration">
+<div class="spark">🌳❤️</div>
+<h2>Sevgi Ağacımız Çiçek Açtı!</h2>
+<p id="quote"></p>
+<p>Hep birlikte başardık!</p>
+</div>
 <script>
-const users = new Map();
-let total = 0;
-let last = new Map();
-
-const positions = [
-[18,38],[28,18],[50,10],[73,18],
-[84,38],[34,38],[66,38],[50,30],
-[18,58],[82,58],[34,58],[66,58],
-[40,20],[60,20],[50,48]
+const $=id=>document.getElementById(id);
+const key="sevgi-agaci-v2";
+let state={total:0,users:[],recent:[]};
+try{
+const saved=JSON.parse(localStorage.getItem(key));
+if(saved&&Array.isArray(saved.users))state=saved;
+}catch(e){}
+let users=new Map(state.users);
+let celebrating=false;
+const quotes=[
+"Bir kalbe dokunmak, dünyaya bırakılan en güzel izdir.",
+"Sevgi paylaşıldıkça büyüyen tek servettir.",
+"Bir insanın gülümsemesine sebep olmak, en güzel hediyedir.",
+"Kalpten gelen iyilik hiçbir zaman kaybolmaz.",
+"Bazen bir güzel söz, bütün bir günü aydınlatır.",
+"Sevgi, uzaklıkların ulaşamadığı bir köprüdür.",
+"Birlikte büyüttüğümüz umut, yalnızlığın karanlığını dağıtır.",
+"İnsan en güzel izini başka bir kalpte bırakır.",
+"Küçük bir iyilik, büyük bir umudun başlangıcıdır.",
+"Kalpler birleşince en zor yollar bile güzelleşir."
 ];
-
-function addHeart(name){
-name = name.trim();
-if(!name)return;
-
-const now = Date.now();
-if(now-(last.get(name)||0)<3000)return;
-last.set(name,now);
-
-const isNew = !users.has(name);
-users.set(name,(users.get(name)||0)+1);
-total++;
-
-const heart = document.createElement("div");
-heart.className = "heart";
-
-const pos = positions[(total-1)%positions.length];
-heart.style.left = pos[0]+"%";
-heart.style.top = pos[1]+"%";
-
-const symbol = document.createElement("span");
-symbol.textContent = "❤️";
-heart.appendChild(symbol);
-heart.appendChild(document.createTextNode(name));
-
-const tree = document.getElementById("tree");
-const hearts = tree.querySelectorAll(".heart");
-
-if(hearts.length>=15)hearts[0].remove();
-tree.appendChild(heart);
-
-document.getElementById("total").textContent=total;
-document.getElementById("people").textContent=users.size;
-
-document.getElementById("notice").textContent=
-isNew ? "❤️ Hoş geldin, "+name+"!" : "Teşekkürler, "+name+"!";
-
-const ranking=document.getElementById("ranking");
-ranking.textContent="";
-
-[...users.entries()]
-.sort((a,b)=>b[1]-a[1])
-.slice(0,10)
-.forEach(([n,c],i)=>{
-const line=document.createElement("div");
-line.textContent=(i+1)+". "+n+" — "+c+" ❤️";
-ranking.appendChild(line);
+const beginnings=[
+"Bir kalbin sıcaklığı",
+"İçten bir gülümseme",
+"Karşılıksız yapılan bir iyilik",
+"Sevgiyle uzatılan bir el",
+"Samimi bir teşekkür",
+"Paylaşılan bir umut",
+"Bir dostun güzel sözü",
+"İçten gelen bir selam",
+"Birlikte atılan küçük bir adım",
+"Sevgiyle verilen bir emek"
+];
+const endings=[
+"en karanlık günü bile aydınlatabilir.",
+"bir ömür hatırlanacak izler bırakır.",
+"insana yalnız olmadığını hatırlatır.",
+"dünyayı daha güzel bir yer yapar.",
+"yorgun bir ruha yeniden umut verir.",
+"kalpler arasındaki mesafeleri azaltır.",
+"nice güzel başlangıçlara kapı açar.",
+"hayatın en değerli hatıralarından biridir.",
+"geleceğe bırakılan sessiz bir hediyedir."
+];
+for(const a of beginnings)
+for(const b of endings)quotes.push(a+" "+b);
+const points=[
+[15,40],[28,18],[50,9],[74,18],[85,40],
+[12,55],[88,55],[39,29],[63,29],[23,35],
+[78,35],[40,12],[60,12],[30,48],[70,48]
+];
+function save(){
+state.users=[...users.entries()];
+try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}
+}
+function drawTree(p){
+$("leaves").textContent="";
+$("flowers").textContent="";
+const ns="http://www.w3.org/2000/svg";
+const count=p<10?0:Math.floor(p*.9);
+for(let i=0;i<count;i++){
+const a=i*2.39996;
+const r=Math.sqrt((i+1)/90);
+const x=180+145*r*Math.cos(a);
+const y=125+100*r*Math.sin(a);
+const leaf=document.createElementNS(ns,"ellipse");
+leaf.setAttribute("cx",x);
+leaf.setAttribute("cy",y);
+leaf.setAttribute("rx",15+i%8);
+leaf.setAttribute("ry",10+i%5);
+leaf.setAttribute("fill","url(#leaf)");
+leaf.setAttribute("opacity",".85");
+$("leaves").appendChild(leaf);
+if(p>=50&&i%4===0){
+const f=document.createElementNS(ns,"circle");
+f.setAttribute("cx",x);
+f.setAttribute("cy",y);
+f.setAttribute("r",p>=75?5:3);
+f.setAttribute("fill",p>=75?"#ffe28a":"#ff9bb9");
+$("flowers").appendChild(f);
+}
+}
+}
+function render(p=state.total%100){
+$("total").textContent=state.total;
+$("people").textContent=users.size;
+$("trees").textContent=Math.floor(state.total/100);
+$("progress").textContent="Ağacın gelişimi: "+p+"/100";
+$("bar").style.width=p+"%";
+drawTree(p);
+$("ranking").textContent="";
+const top=[...users.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);
+top.forEach(([name,n],i)=>{
+const d=document.createElement("div");
+d.textContent=(["🥇","🥈","🥉"][i]||i+1+".")+" "+name+" · "+n+" ❤️";
+$("ranking").appendChild(d);
+});
+if(!top.length)$("ranking").textContent="Henüz katılımcı yok.";
+$("hearts").textContent="";
+state.recent.slice(-15).forEach((name,i)=>{
+const h=document.createElement("div");
+h.className="heart";
+h.style.left=points[i][0]+"%";
+h.style.top=points[i][1]+"%";
+const b=document.createElement("b");
+b.textContent="❤️";
+const s=document.createElement("span");
+s.textContent=name;
+h.append(b,s);
+$("hearts").appendChild(h);
 });
 }
-
-document.getElementById("add").onclick=()=>{
-addHeart(document.getElementById("name").value);
+function addHeart(name){
+name=String(name).trim().slice(0,40);
+if(!name||celebrating)return;
+const old=users.get(name)||0;
+users.set(name,old+1);
+state.total++;
+state.recent.push(name);
+state.recent=state.recent.slice(-15);
+$("notice").textContent=old?"Teşekkürler, "+name+"!":"❤️ Hoş geldin, "+name+"!";
+save();
+playEffect();
+if(state.total%100===0){
+celebrating=true;
+render(100);
+$("quote").textContent=quotes[(state.total/100-1)%quotes.length];
+$("celebration").classList.add("show");
+setTimeout(()=>{
+$("celebration").classList.remove("show");
+state.recent=[];
+celebrating=false;
+save();
+render();
+},10000);
+}else render();
+}
+$("add").onclick=()=>addHeart($("name").value);
+$("name").onkeydown=e=>{
+if(e.key==="Enter")addHeart($("name").value);
 };
+$("reset").onclick=()=>{
+if(celebrating)return;
+if(confirm("Tüm kalpler ve sıralama silinsin mi?")){
+state={total:0,users:[],recent:[]};
+users.clear();
+save();
+render();
+}
+};
+$("full").onclick=async()=>{
+try{
+if(document.fullscreenElement)await document.exitFullscreen();
+else if(document.documentElement.requestFullscreen)
+await document.documentElement.requestFullscreen();
+else alert("Tarayıcı tam ekranı desteklemiyor.");
+}catch(e){alert("Tam ekran açılamadı.");}
+};
+let audio=null,musicTimer=null,step=0;
+const melody=[60,64,67,71,69,67,64,62,57,60,64,67,65,64,60,55];
+function tone(note,length,level){
+if(!audio||audio.state!=="running")return;
+const t=audio.currentTime;
+const o=audio.createOscillator();
+const g=audio.createGain();
+o.type="sine";
+o.frequency.value=440*Math.pow(2,(note-69)/12);
+g.gain.setValueAtTime(.001,t);
+g.gain.exponentialRampToValueAtTime(Math.max(.001,level),t+.025);
+g.gain.exponentialRampToValueAtTime(.001,t+length);
+o.connect(g);
+g.connect(audio.destination);
+o.start(t);
+o.stop(t+length+.05);
+}
+function playEffect(){
+if(!musicTimer||Number($("volume").value)===0)return;
+tone(84,.25,.05*Number($("volume").value)/100);
+}
+$("music").onclick=async()=>{
+if(musicTimer){
+clearInterval(musicTimer);
+musicTimer=null;
+if(audio)await audio.suspend();
+$("music").textContent="🎵 Müzik aç";
+return;
+}
+try{
+const AC=window.AudioContext||window.webkitAudioContext;
+audio=audio||new AC();
+await audio.resume();
+musicTimer=setInterval(()=>{
+const v=Number($("volume").value)/100;
+if(v>0){
+tone(melody[step%melody.length],1.8,v*.12);
+if(step%4===0)tone(melody[step%melody.length]-12,2.5,v*.06);
+}
+step++;
+},650);
+$("music").textContent="🔇 Müzik kapat";
+}catch(e){alert("Ses başlatılamadı.");}
+};
+render();
 </script>
 </body>
 </html>
