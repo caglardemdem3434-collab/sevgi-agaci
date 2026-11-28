@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalbin Sessiz İmzası - Sevgi Ağacı</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(ellipse at center,#392335,#080f1b);
+color:#ffe0a0;
+font-family:Georgia,serif;
+text-align:center;
+min-height:100vh;
+}
+main{max-width:480px;margin:auto;padding:16px}
+h1{font-size:26px;margin:8px 0;color:#eac477}
+h2{font-size:30px;margin:12px 0}
+hr{border:0;border-top:1px solid #b78c47}
+p{font-size:14px}
+#tree{position:relative;height:390px}
+#tree svg{width:100%;height:100%}
+.heart{
+position:absolute;
+transform:translate(-50%,-50%);
+animation:bloom .8s ease;
+color:white;
+font-size:12px;
+text-shadow:0 2px 4px black;
+max-width:100px;
+overflow-wrap:anywhere;
+}
+.heart span{display:block;font-size:30px}
+@keyframes bloom{
+from{opacity:0;transform:translate(-50%,-50%) scale(.1)}
+to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+.panel{
+border:1px solid #ad884e;
+border-radius:12px;
+padding:12px;
+margin:10px 0;
+background:#ffffff09;
+}
+#ranking{line-height:1.7}
+button{
+background:#b83b59;
+color:white;
+border:0;
+border-radius:8px;
+padding:12px;
+cursor:pointer;
+}
+input{
+padding:12px;
+border-radius:8px;
+border:1px solid #ad884e;
+width:55%;
+font-size:16px;
+}
+#notice{min-height:24px;color:#ffb7c8}
+small{color:#ccc}
+</style>
+</head>
+<body>
+<main>
+<h1>Kalbin Sessiz İmzası</h1>
+<hr>
+<h2>🌳 Sevgi Ağacı</h2>
+<p>Her kalp, bir sevgi izi bırakır.</p>
+<div id="notice"></div>
+<div id="tree">
+<svg viewBox="0 0 360 390">
+<g fill="none" stroke="#98704c" stroke-linecap="round">
+<path d="M180 365 Q160 270 180 145" stroke-width="24"/>
+<path d="M174 290 Q100 240 45 150" stroke-width="9"/>
+<path d="M178 260 Q255 210 315 145" stroke-width="9"/>
+<path d="M175 210 Q115 130 95 65" stroke-width="7"/>
+<path d="M180 200 Q240 120 265 65" stroke-width="7"/>
+<path d="M180 150 L180 35" stroke-width="7"/>
+<path d="M110 235 L65 220 M250 215 L300 240" stroke-width="5"/>
+</g>
+<ellipse cx="180" cy="370" rx="120" ry="10" fill="#ad884e" opacity=".3"/>
+</svg>
+</div>
+
+<div class="panel">
+❤️ <span id="total">0</span> Kalp
+&nbsp; | &nbsp;
+👥 <span id="people">0</span> Katılımcı
+</div>
+
+<div class="panel">
+<b>🏆 En Aktif 10 Sevgi Dostu</b>
+<div id="ranking">Henüz katılımcı yok.</div>
+</div>
+
+<p>Sohbete ❤️ gönder, ağacımızı büyüt!</p>
+
+<div class="panel">
+<small>TEST MODU — YouTube henüz bağlı değil</small>
+<p>
+<input id="name" maxlength="60" placeholder="Kullanıcı adı">
+<button id="add">❤️ Ekle</button>
+</p>
+</div>
+</main>
+
+<script>
+const users = new Map();
+let total = 0;
+let last = new Map();
+
+const positions = [
+[18,38],[28,18],[50,10],[73,18],
+[84,38],[34,38],[66,38],[50,30],
+[18,58],[82,58],[34,58],[66,58],
+[40,20],[60,20],[50,48]
+];
+
+function addHeart(name){
+name = name.trim();
+if(!name)return;
+
+const now = Date.now();
+if(now-(last.get(name)||0)<3000)return;
+last.set(name,now);
+
+const isNew = !users.has(name);
+users.set(name,(users.get(name)||0)+1);
+total++;
+
+const heart = document.createElement("div");
+heart.className = "heart";
+
+const pos = positions[(total-1)%positions.length];
+heart.style.left = pos[0]+"%";
+heart.style.top = pos[1]+"%";
+
+const symbol = document.createElement("span");
+symbol.textContent = "❤️";
+heart.appendChild(symbol);
+heart.appendChild(document.createTextNode(name));
+
+const tree = document.getElementById("tree");
+const hearts = tree.querySelectorAll(".heart");
+
+if(hearts.length>=15)hearts[0].remove();
+tree.appendChild(heart);
+
+document.getElementById("total").textContent=total;
+document.getElementById("people").textContent=users.size;
+
+document.getElementById("notice").textContent=
+isNew ? "❤️ Hoş geldin, "+name+"!" : "Teşekkürler, "+name+"!";
+
+const ranking=document.getElementById("ranking");
+ranking.textContent="";
+
+[...users.entries()]
+.sort((a,b)=>b[1]-a[1])
+.slice(0,10)
+.forEach(([n,c],i)=>{
+const line=document.createElement("div");
+line.textContent=(i+1)+". "+n+" — "+c+" ❤️";
+ranking.appendChild(line);
+});
+}
+
+document.getElementById("add").onclick=()=>{
+addHeart(document.getElementById("name").value);
+};
+</script>
+</body>
+</html>
