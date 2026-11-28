@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kalbin Sessiz İmzası - Sevgi Ağacı V3.1</title>
+<title>Kalbin Sessiz İmzası - Sevgi Ağacı V3.2</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 *{box-sizing:border-box}
@@ -33,6 +33,7 @@ button:disabled{opacity:.5}
 input{min-width:0}
 .controls{display:flex;justify-content:center;align-items:center;gap:5px}
 #name{width:48%}
+#videoUrl{width:100%;background:#fffdf6;color:#222}
 #volume{width:65px;padding:0}
 small{font-size:10px;color:#c5b9ca}
 #status{font-size:11px;overflow-wrap:anywhere}
@@ -86,6 +87,7 @@ small{font-size:10px;color:#c5b9ca}
 <div id="ranking"></div>
 </div>
 <div>Sohbete ❤️ gönder, ağacımızı büyüt!</div>
+<input id="videoUrl" type="text" placeholder="Canlı yayın linki (isteğe bağlı)" autocomplete="off">
 <div class="controls">
 <button id="connect">YouTube'a Bağlan</button>
 <button id="disconnect">Bağlantıyı Kes</button>
@@ -101,7 +103,7 @@ small{font-size:10px;color:#c5b9ca}
 <button id="add">❤️ Test</button>
 <button id="reset">Sıfırla</button>
 </div>
-<small>V3.1 • Kalbin Sessiz İmzası</small>
+<small>V3.2 • Kalbin Sessiz İmzası</small>
 </main>
 <div id="celebration">
 <div class="spark">🌳❤️</div>
@@ -440,6 +442,7 @@ token="";
 chat="";
 page="";
 $("connect").disabled=false;
+$("videoUrl").disabled=false;
 }
 
 async function api(path,params,accessToken){
@@ -468,6 +471,102 @@ function fail(error,g){
 if(g!==generation)return;
 stop();
 status("Bağlantı hatası: "+error.message);
+}
+
+function extractVideoId(value){
+value=value.trim();
+
+if(/^[A-Za-z0-9_-]{11}$/.test(value)){
+return value;
+}
+
+try{
+const u=new URL(value);
+const host=u.hostname.toLowerCase();
+let id="";
+
+if(host==="youtu.be"){
+id=u.pathname.split("/")[1]||"";
+}else if(
+host==="youtube.com"||
+host==="www.youtube.com"||
+host==="m.youtube.com"
+){
+id=u.searchParams.get("v")||"";
+
+if(!id){
+const parts=u.pathname.split("/");
+if(["live","shorts","embed"].includes(parts[1])){
+id=parts[2]||"";
+}
+}
+}
+
+if(/^[A-Za-z0-9_-]{11}$/.test(id)){
+return id;
+}
+
+}catch(e){}
+
+return "";
+}
+
+async function findManualChat(videoId,accessToken){
+const data=await api("videos",{
+part:"snippet,liveStreamingDetails",
+id:videoId
+},accessToken);
+
+const video=(data.items||[])[0];
+
+if(!video){
+throw new Error("Yayın bulunamadı. Linki ve Google hesabını kontrol et.");
+}
+
+const details=video.liveStreamingDetails;
+
+if(!details){
+throw new Error("Bu video bir canlı yayın değil.");
+}
+
+if(details.actualEndTime){
+throw new Error("Bu canlı yayın sona ermiş.");
+}
+
+if(!details.actualStartTime){
+throw new Error("Canlı yayın henüz başlamamış.");
+}
+
+if(!details.activeLiveChatId){
+throw new Error("Aktif canlı sohbet bulunamadı. YouTube sohbet ayarlarını kontrol et.");
+}
+
+return {
+chatId:details.activeLiveChatId,
+title:video.snippet.title
+};
+}
+
+async function findAutomaticChat(accessToken){
+const data=await api("liveBroadcasts",{
+part:"snippet",
+broadcastStatus:"active",
+broadcastType:"all",
+maxResults:"50"
+},accessToken);
+
+const live=(data.items||[]).find(
+item=>item.snippet&&item.snippet.liveChatId
+);
+
+if(!live){
+throw new Error("Otomatik yayın bulunamadı. Canlı yayın linkini girerek tekrar bağlan.");
+}
+
+return {
+chatId:live.snippet.liveChatId,
+title:live.snippet.title
+};
 }
 
 async function poll(g){
@@ -535,11 +634,21 @@ status("Google yüklenmedi. Chrome ile sayfayı yenile.");
 return;
 }
 
+const raw=$("videoUrl").value.trim();
+const videoId=raw?extractVideoId(raw):"";
+
+if(raw&&!videoId){
+status("Geçersiz YouTube bağlantısı. Canlı yayın linkini kontrol et.");
+return;
+}
+
 stop();
 
 const g=generation;
 
 $("connect").disabled=true;
+$("videoUrl").disabled=true;
+
 status("Google hesabı bekleniyor...");
 
 try{
@@ -557,32 +666,21 @@ return;
 
 token=response.access_token;
 
-status("YouTube canlı yayını aranıyor...");
+status(videoId?
+"Canlı yayın linki kontrol ediliyor...":
+"YouTube canlı yayını aranıyor...");
 
 try{
-const data=await api("liveBroadcasts",{
-part:"snippet",
-broadcastStatus:"active",
-broadcastType:"all",
-maxResults:"50"
-},token);
+const live=videoId?
+await findManualChat(videoId,token):
+await findAutomaticChat(token);
 
 if(g!==generation)return;
 
-const live=(data.items||[]).find(
-item=>item.snippet&&item.snippet.liveChatId
-);
-
-if(!live){
-throw new Error(
-"Aktif ve sohbeti açık canlı yayın bulunamadı."
-);
-}
-
-chat=live.snippet.liveChatId;
+chat=live.chatId;
 start=Date.now();
 
-status("🟢 YouTube bağlı. Kalpler bekleniyor!");
+status("🟢 YouTube bağlı: "+live.title+" • Kalpler bekleniyor!");
 
 poll(g);
 
